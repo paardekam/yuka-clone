@@ -1,6 +1,6 @@
 import { Icon, type IconName } from '../components/Icon'
 import { Meter } from '../components/Meter'
-import { barColor, computeScore, negatives, type Product } from '../lib/score'
+import { barColor, computeScore, isEstimated, negatives, type Product } from '../lib/score'
 
 const nl = (n: number | null, d = 1) =>
   n === null ? '–' : n.toLocaleString('nl-NL', { maximumFractionDigits: d })
@@ -52,7 +52,11 @@ export function ProductScreen({ product, onBack }: { product: Product | null; on
       {score !== null ? (
         <Meter score={score} />
       ) : (
-        <p className="noscore">Voor dit product is geen Nutri-Score bekend, dus we kunnen geen score berekenen.</p>
+        <p className="noscore">Voor dit product is te weinig bekend om een score te berekenen.</p>
+      )}
+
+      {score !== null && isEstimated(product) && (
+        <p className="estimate">Geschat uit de voedingswaarden, want er is geen Nutri-Score bekend.</p>
       )}
 
       {score !== null && hasData && (

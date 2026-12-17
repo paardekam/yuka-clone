@@ -80,6 +80,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .zone.on { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .26s cubic-bezier(.3, .7, .2, 1); }
 .go .zone.on { stroke-dashoffset: 0; }
 .needle { transform-origin: 160px 150px; transition: transform .95s cubic-bezier(.2, .8, .2, 1); }
+.estimate { padding: 0 20px 6px; color: var(--mut); font-size: 13px; }
 .verdict { flex: none; display: flex; gap: 8px; align-items: flex-start; padding: 0 20px 12px; color: var(--mut); }
 .verdict svg { margin-top: 2px; } .verdict b { color: var(--tx); font-weight: 600; }
 .tbl { flex: none; border-top: 1px solid var(--line); }
