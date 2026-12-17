@@ -8,6 +8,7 @@ const FIELDS = [
   'nutriscore_grade',
   'nova_group',
   'additives_tags',
+  'categories_tags',
   'nutriments',
 ].join(',')
 
@@ -38,6 +39,7 @@ export async function fetchProduct(code: string): Promise<Product> {
     nutriscore: typeof p.nutriscore_grade === 'string' ? p.nutriscore_grade.toLowerCase() : null,
     nova: num(p.nova_group),
     additives: ((p.additives_tags ?? []) as string[]).map((t) => t.replace(/^en:/, '').toUpperCase()),
+    categories: ((p.categories_tags ?? []) as string[]),
     kcal: num(n['energy-kcal_100g']),
     sugar: num(n['sugars_100g']),
     satFat: num(n['saturated-fat_100g']),
