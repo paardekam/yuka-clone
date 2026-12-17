@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { Icon, type IconName } from './components/Icon'
 import { fetchProduct, NotFoundError } from './lib/off'
+import { useFavorites } from './lib/favorites'
 import { useHistory } from './lib/history'
 import type { Product } from './lib/score'
 import { HistoryScreen } from './screens/HistoryScreen'
@@ -20,6 +21,7 @@ export default function App() {
   const [scan, setScan] = useState<ScanState>({ status: 'idle' })
   const [current, setCurrent] = useState<Product | null>(null)
   const history = useHistory()
+  const favorites = useFavorites()
   const busy = useRef(false)
   const addToHistory = history.add
 
@@ -72,8 +74,14 @@ export default function App() {
         {tab === 'scan' && (
           <ScanScreen state={scan} onCode={onCode} onReset={() => setScan({ status: 'idle' })} onOpen={open} />
         )}
-        {tab === 'product' && <ProductScreen product={current} onBack={() => setTab('scan')} onOpenCode={openCode} />}
-        {tab === 'history' && <HistoryScreen items={history.items} onOpen={open} onClear={history.clear} />}
+        {tab === 'product' && (
+          <ProductScreen
+            product={current} onBack={() => setTab('scan')} onOpenCode={openCode}
+            favorite={current ? favorites.has(current.code) : false}
+            onToggleFavorite={favorites.toggle}
+          />
+        )}
+        {tab === 'history' && <HistoryScreen items={history.items} favorites={favorites.codes} onOpen={open} onClear={history.clear} />}
       </main>
       <nav className="tabbar" aria-label="Hoofdmenu">
         {TABS.map((t) => (
