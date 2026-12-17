@@ -1,5 +1,11 @@
-// Voorlopige scoreformule. Bewust klein en leesbaar, zodat je hem later zelf kunt aanpassen.
-// Start bij de Nutri-Score-letter, min 5 bij NOVA 4 (ultrabewerkt), min 3 per additief.
+// Scoreformule (versie 2), bewust klein en leesbaar zodat je hem zelf kunt aanpassen.
+//
+// 1. Basis: de Nutri-Score-letter van Open Food Facts (A 95, B 80, C 60, D 40, E 20).
+//    Ontbreekt de letter, dan schatten we een basis uit suiker, verzadigd vet en zout.
+// 2. Bewerking (NOVA): groep 4 min 5, groep 3 min 2.
+// 3. Additieven: min 3 per additief, samen maximaal min 15.
+// 4. Pluspunten: vezels vanaf 3 g per 100 g +3, eiwit vanaf 8 g per 100 g +2.
+// De uitkomst blijft tussen 0 en 100.
 
 export interface Product {
   code: string
@@ -7,6 +13,7 @@ export interface Product {
   brand: string
   qty: string
   img: string
+  categories: string[] // Open Food Facts-categorieën, bijv. "en:chocolate-spreads"
   nutriscore: string | null // a-e
   nova: number | null // 1-4
   additives: string[] // bijv. "E322"
@@ -18,12 +25,29 @@ export interface Product {
   protein: number | null
 }
 
-const BASE: Record<string, number> = { a: 95, b: 80, c: 60, d: 40, e: 20 }
+export const BASE: Record<string, number> = { a: 95, b: 80, c: 60, d: 40, e: 20 }
+
+const hasLetter = (p: Product) => p.nutriscore !== null && p.nutriscore in BASE
+const hasNutrients = (p: Product) => [p.sugar, p.satFat, p.salt].some((v) => v !== null)
+
+// Alleen een schatting als er geen Nutri-Score-letter is.
+export const isEstimated = (p: Product) => !hasLetter(p) && hasNutrients(p)
+
+function baseScore(p: Product): number | null {
+  if (hasLetter(p)) return BASE[p.nutriscore as string]
+  if (!hasNutrients(p)) return null
+  const r = negatives(p)
+  const by = (k: string) => r.find((m) => m.key === k)?.ratio ?? 0
+  return 65 - 40 * by('sugar') - 15 * by('satFat') - 15 * by('salt')
+}
 
 export function computeScore(p: Product): number | null {
-  if (!p.nutriscore || !(p.nutriscore in BASE)) return null
-  const raw = BASE[p.nutriscore] - (p.nova === 4 ? 5 : 0) - 3 * p.additives.length
-  return Math.max(0, Math.min(100, raw))
+  const base = baseScore(p)
+  if (base === null) return null
+  const nova = p.nova === 4 ? 5 : p.nova === 3 ? 2 : 0
+  const additives = Math.min(15, 3 * p.additives.length)
+  const bonus = ((p.fibre ?? 0) >= 3 ? 3 : 0) + ((p.protein ?? 0) >= 8 ? 2 : 0)
+  return Math.round(Math.max(0, Math.min(100, base - nova - additives + bonus)))
 }
 
 export interface Zone {
