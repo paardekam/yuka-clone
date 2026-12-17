@@ -57,13 +57,22 @@ export default function App() {
     setTab('product')
   }
 
+  // Alternatief openen: product ophalen en tonen, zonder het aan de geschiedenis toe te voegen.
+  const openCode = async (code: string) => {
+    try {
+      setCurrent(await fetchProduct(code))
+    } catch {
+      /* blijft op het huidige product staan */
+    }
+  }
+
   return (
     <div className="app">
       <main>
         {tab === 'scan' && (
           <ScanScreen state={scan} onCode={onCode} onReset={() => setScan({ status: 'idle' })} onOpen={open} />
         )}
-        {tab === 'product' && <ProductScreen product={current} onBack={() => setTab('scan')} />}
+        {tab === 'product' && <ProductScreen product={current} onBack={() => setTab('scan')} onOpenCode={openCode} />}
         {tab === 'history' && <HistoryScreen items={history.items} onOpen={open} onClear={history.clear} />}
       </main>
       <nav className="tabbar" aria-label="Hoofdmenu">
