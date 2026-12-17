@@ -17,19 +17,21 @@ const PATHS = {
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   x: 'M6 6l12 12M18 6L6 18',
+  heart: 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z',
+  share: 'M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
   flipcam: 'M4 7.5h3.2l1.3-2h7l1.3 2H20a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1zM8.4 13.2a3.8 3.8 0 0 1 6.6-1.6M15.2 9.6v2.2H13M15.6 13.8a3.8 3.8 0 0 1-6.6 1.6M8.8 17.4v-2.2H11',
 } as const
 
 export type IconName = keyof typeof PATHS
 
-export function Icon({ name, size = 20, weight = 1.75 }: { name: IconName; size?: number; weight?: number }) {
+export function Icon({ name, size = 20, weight = 1.75, filled = false }: { name: IconName; size?: number; weight?: number; filled?: boolean }) {
   return (
     <svg
       className="ic"
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth={weight}
       strokeLinecap="round"
