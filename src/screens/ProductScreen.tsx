@@ -1,6 +1,8 @@
 import { Icon, type IconName } from '../components/Icon'
+import { useState } from 'react'
 import { Alternatives } from '../components/Alternatives'
 import { Meter } from '../components/Meter'
+import { shareProduct } from '../lib/share'
 import { barColor, computeScore, isEstimated, negatives, type Product } from '../lib/score'
 
 const nl = (n: number | null, d = 1) =>
@@ -12,9 +14,13 @@ interface Props {
   product: Product | null
   onBack: () => void
   onOpenCode: (code: string) => void
+  favorite: boolean
+  onToggleFavorite: (code: string) => void
 }
 
-export function ProductScreen({ product, onBack, onOpenCode }: Props) {
+export function ProductScreen({ product, onBack, onOpenCode, favorite, onToggleFavorite }: Props) {
+  const [note, setNote] = useState('')
+
   if (!product) {
     return (
       <div className="screen">
@@ -45,8 +51,34 @@ export function ProductScreen({ product, onBack, onOpenCode }: Props) {
           <Icon name="chev" size={22} />
           Terug
         </button>
-        <span>{product.qty}</span>
+        <div className="tools">
+          <span className="qty">{product.qty}</span>
+          <button
+            className="iconbtn"
+            aria-pressed={favorite}
+            aria-label={favorite ? 'Verwijder uit favorieten' : 'Voeg toe aan favorieten'}
+            onClick={() => onToggleFavorite(product.code)}
+          >
+            <Icon name="heart" size={22} filled={favorite} />
+          </button>
+          <button
+            className="iconbtn"
+            aria-label="Deel dit product"
+            onClick={async () => {
+              const r = await shareProduct(product)
+              setNote(r === 'copied' ? 'Gekopieerd naar je klembord' : r === 'failed' ? 'Delen lukt hier niet' : '')
+              if (r !== 'shared') setTimeout(() => setNote(''), 2500)
+            }}
+          >
+            <Icon name="share" size={22} />
+          </button>
+        </div>
       </div>
+      {note && (
+        <p className="toast" role="status">
+          {note}
+        </p>
+      )}
 
       <div className="prow">
         {product.img ? <img className="pimg" src={product.img} alt="" /> : <span className="pimg blank" />}
