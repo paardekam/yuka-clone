@@ -81,6 +81,12 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .go .zone.on { stroke-dashoffset: 0; }
 .needle { transform-origin: 160px 150px; transition: transform .95s cubic-bezier(.2, .8, .2, 1); }
 .estimate { padding: 0 20px 6px; color: var(--mut); font-size: 13px; }
+.alts { flex: none; padding-bottom: 12px; }
+.alts-wait { padding: 12px 20px; color: var(--mut); }
+.alt { display: flex; gap: 12px; align-items: center; padding: 0 20px; min-height: 64px; border-bottom: 1px solid var(--line); width: 100%; }
+.alt .pimg { width: 40px; height: 40px; flex: none; }
+.alt .t { flex: 1; min-width: 0; } .alt b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .alt small { color: var(--mut); }
+.grade { width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0f1110; font: 700 16px var(--num); flex: none; }
 .verdict { flex: none; display: flex; gap: 8px; align-items: flex-start; padding: 0 20px 12px; color: var(--mut); }
 .verdict svg { margin-top: 2px; } .verdict b { color: var(--tx); font-weight: 600; }
 .tbl { flex: none; border-top: 1px solid var(--line); }

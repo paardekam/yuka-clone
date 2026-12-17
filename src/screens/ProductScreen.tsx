@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '../components/Icon'
+import { Alternatives } from '../components/Alternatives'
 import { Meter } from '../components/Meter'
 import { barColor, computeScore, isEstimated, negatives, type Product } from '../lib/score'
 
@@ -7,7 +8,13 @@ const nl = (n: number | null, d = 1) =>
 
 const ICONS: Record<string, IconName> = { sugar: 'cube', satFat: 'drop', salt: 'salt' }
 
-export function ProductScreen({ product, onBack }: { product: Product | null; onBack: () => void }) {
+interface Props {
+  product: Product | null
+  onBack: () => void
+  onOpenCode: (code: string) => void
+}
+
+export function ProductScreen({ product, onBack, onOpenCode }: Props) {
   if (!product) {
     return (
       <div className="screen">
@@ -118,6 +125,7 @@ export function ProductScreen({ product, onBack }: { product: Product | null; on
           </div>
         )}
       </div>
+      <Alternatives product={product} onOpenCode={onOpenCode} />
     </div>
   )
 }
